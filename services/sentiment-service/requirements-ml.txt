@@ -1,0 +1,6 @@
+# Nur für SENTIMENT_BACKEND=transformers (Option II)
+-r requirements.txt
+transformers==5.22.2
+torch==2.15.0
+safetensors
+

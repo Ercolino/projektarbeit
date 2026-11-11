@@ -1,0 +1,145 @@
+{
+  "realm": "shop",
+  "enabled": true,
+  "displayName": "Review-Shop",
+  "sslRequired": "external",
+
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "editUsernameAllowed": false,
+
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+
+  "passwordPolicy": "length(12) and maxLength(128) and notUsername and notEmail and passwordHistory(3) and hashAlgorithm(argon2)",
+
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "defaultSignatureAlgorithm": "RS256",
+
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "enabledEventTypes": ["LOGIN", "LOGIN_ERROR", "LOGOUT", "REGISTER", "UPDATE_TOTP", "REMOVE_TOTP", "UPDATE_PASSWORD"],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+    "xContentTypeOptions": "nosniff",
+    "xFrameOptions": "SAMEORIGIN",
+    "strictTransportSecurity": "max-age=31536000; includeSubDomains",
+    "referrerPolicy": "no-referrer"
+  },
+
+  "roles": {
+    "realm": [
+      { "name": "customer",  "description": "Kunde: kaufen, bewerten, eigene Daten verwalten" },
+      { "name": "moderator", "description": "Moderation verdächtiger Bewertungen (MFA Pflicht)" },
+      { "name": "analyst",   "description": "Nur aggregierte Sentiment-Auswertungen" },
+      { "name": "admin",     "description": "Produktpflege, Audit-Prüfung (MFA Pflicht)" }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-shop",
+    "composite": true,
+    "composites": { "realm": ["customer"] }
+  },
+
+  "clients": [
+    {
+      "clientId": "shop-frontend",
+      "name": "Shop Web-Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "https://localhost",
+      "redirectUris": ["https://localhost/*"],
+      "webOrigins": ["https://localhost"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://localhost/*",
+        "oauth2.device.authorization.grant.enabled": "false"
+      },
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "audience-shop-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "shop-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "amr",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+
+  "users": [
+    {
+      "username": "admin@shop.local",
+      "email": "admin@shop.local",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": ["admin", "customer"],
+      "requiredActions": ["CONFIGURE_TOTP", "UPDATE_PASSWORD"],
+      "credentials": [{ "type": "password", "value": "DEMO-only-ChangeMe-1!", "temporary": true }]
+    },
+    {
+      "username": "moderator@shop.local",
+      "email": "moderator@shop.local",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": ["moderator", "customer"],
+      "requiredActions": ["CONFIGURE_TOTP", "UPDATE_PASSWORD"],
+      "credentials": [{ "type": "password", "value": "DEMO-only-ChangeMe-2!", "temporary": true }]
+    },
+    {
+      "username": "analyst@shop.local",
+      "email": "analyst@shop.local",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": ["analyst"],
+      "requiredActions": ["UPDATE_PASSWORD"],
+      "credentials": [{ "type": "password", "value": "DEMO-only-ChangeMe-3!", "temporary": true }]
+    }
+  ]
+}
+

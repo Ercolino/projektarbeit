@@ -1,0 +1,9 @@
+# Remote-State-Backend (vorher manuell/separat anlegen: Storage Account mit
+# Verschlüsselung, Versionierung, Soft Delete, ohne öffentlichen Blob-Zugriff)
+# Kopieren nach backend.hcl
+resource_group_name  = "rg-tfstate"
+storage_account_name = "sttfstateXXXXX"
+container_name       = "tfstate"
+key                  = "review-shop.tfstate"
+use_azuread_auth     = true
+

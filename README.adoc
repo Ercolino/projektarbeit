@@ -1,0 +1,96 @@
+= Review-Shop – Produktbewertungen & Sentiment-Analyse (Security by Design)
+
+Prototyp eines Online-Shops mit Bewertungsfunktion, Sentiment-Analyse und
+Fake-Review-Erkennung. Schwerpunkt: IT-Sicherheit und Datenschutz.
+
+*Dokumentation:* link:docs/00-uebersicht.md[docs/00-uebersicht.md] – Architektur, STRIDE-Bedrohungsmodell,
+Sicherheits-, Datenschutz- und Betriebskonzept, KI-Sicherheit, Restrisiken, Testnachweis.
+
+*KI-Agenten:* link:AGENTS.md[AGENTS.md] (Regeln, Befehle, Definition of Done) und Skills unter `.github/skills/`.
+
+== Struktur
+
+----
+services/
+  shop-api/            FastAPI: Produkte, Bestellungen, Reviews, Moderation, DSGVO-Endpunkte
+  sentiment-service/   interner Klassifikator (Backends: lexicon | transformers | llm)
+infra/
+  gateway/nginx.conf   TLS, Security-Header, Rate-Limiting, Pfad-Allow-List
+  keycloak/            Realm (Rollen, PKCE, Brute-Force-Schutz, MFA) + Cloud-Image
+  terraform/azure/     Cloud-Infrastruktur (EU-Region, VNet, Private Endpoints, Key Vault)
+scripts/init_secrets.py  lokale Secrets + Dev-Zertifikat
+.github/               CI-Security-Pipeline (Tests, SAST, SCA, Secrets, IaC, Images, SBOM)
+docker-compose.yml     lokale/VM-Bereitstellung mit Netzsegmentierung
+----
+
+== Infrastruktur
+
+=== Variante A – Docker Compose (lokal oder auf einer VM)
+
+|===
+|Netz |intern |Teilnehmer |Zweck 
+
+|edge |nein |gateway |einziger Zugang von außen (443/80) 
+|backend |ja |gateway, shop-api |API-Verkehr 
+|idp |ja |gateway, shop-api, keycloak |Login / JWKS 
+|data |ja |shop-api, shop-db |Datenbank 
+|ml |ja |shop-api, sentiment |Analyse, *kein Internetzugang* 
+|idp-data |ja |keycloak, keycloak-db |IdP-Datenbank 
+|===
+
+Härtung aller Container: `read_only`, `cap_drop: ALL`, `no-new-privileges`,
+Nicht-root-Benutzer, Ressourcenlimits, Docker-Secrets statt Umgebungsvariablen.
+Keycloak-Admin-Konsole ist nur über `127.0.0.1:8081` erreichbar.
+
+[source,powershell]
+----
+python -m venv .venv; .\.venv\Scripts\pip install cryptography
+.\.venv\Scripts\python scripts\init_secrets.py
+docker compose up -d --build
+# API:       https://localhost/api/v1/products
+# Login:     https://localhost/auth/realms/shop/account
+# IdP-Admin: http://127.0.0.1:8081/auth/admin  (Benutzer kc-admin, Passwort in secrets/)
+----
+
+*MFA-Nachweis im Token:* Im Keycloak-Admin unter _Authentication → browser →
+OTP Form → ⚙_ die _Authentication Reference_ auf `otp` setzen. Dann enthält das
+Token `amr: ["pwd","otp"]` und die Shop-API erlaubt MFA-pflichtige Aktionen.
+
+=== Variante B – Azure (Terraform)
+
+----
+Internet ─TLS─> Container Apps Ingress ─> shop-api ──(intern)──> sentiment
+                                      └─> keycloak
+                   │ VNet 10.20.0.0/16
+   snet-apps ──5432/NSG──> snet-db: PostgreSQL Flexible (kein öffentlicher Zugang)
+   snet-private-endpoints: Key Vault (RBAC, Purge Protection)
+   Managed Identity: AcrPull + Key Vault Secrets User   |   Logs -> Log Analytics
+----
+
+[source,powershell]
+----
+cd infra\terraform\azure
+copy terraform.tfvars.example terraform.tfvars   # anpassen
+copy backend.hcl.example backend.hcl             # Remote-State
+terraform init -backend-config=backend.hcl
+terraform plan -out tfplan; terraform apply tfplan
+# Images bauen und pushen (Tag = image_tag):
+az acr login -n <acr>
+docker build -t <acr>/shop-api:<tag> services/shop-api;            docker push <acr>/shop-api:<tag>
+docker build -t <acr>/sentiment-service:<tag> services/sentiment-service; docker push <acr>/sentiment-service:<tag>
+docker build -t <acr>/keycloak:<tag> infra/keycloak;               docker push <acr>/keycloak:<tag>
+----
+
+Hinweise für die Cloud-Variante:
+- Redirect-URIs im Realm an die echte Frontend-Domain anpassen und die Demo-Benutzer entfernen.
+- Für die Produktion zusätzlich Azure Front Door mit WAF verwenden (OWASP-Regeln, Rate-Limit, `/auth/admin` sperren).
+- Für die Datenbank eigene Rollen mit minimalen Rechten statt `pgadmin` anlegen (bekanntes Restrisiko).
+- Microsoft Defender for Cloud für Container, Key Vault und PostgreSQL aktivieren.
+
+== Tests
+
+[source,powershell]
+----
+cd services\shop-api;          ..\..\.venv\Scripts\python -m pytest -q
+cd ..\sentiment-service;       ..\..\.venv\Scripts\python -m pytest -q
+----

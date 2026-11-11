@@ -1,0 +1,8 @@
+# Kopieren nach terraform.tfvars (wird NICHT committet)
+subscription_id   = "00000000-0000-0000-0000-000000000000"
+location          = "germanywestcentral"
+prefix            = "revshop"
+admin_ip_cidr     = "203.0.113.10/32"
+image_tag         = "abc1234"
+sentiment_backend = "lexicon"
+

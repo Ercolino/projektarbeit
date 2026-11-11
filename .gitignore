@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+
+# Secrets & Schlüsselmaterial – NIEMALS committen
+secrets/
+infra/gateway/certs/
+*.pem
+*.key
+*.crt
+*.pfx
+.env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl.bak
+
+# IDE
+.idea/
+.vscode/
+

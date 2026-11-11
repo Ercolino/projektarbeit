@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /services/shop-api
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /services/sentiment-service
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /services/shop-api
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /services/sentiment-service
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: terraform
+    directory: /infra/terraform/azure
+    schedule: { interval: weekly }
+
