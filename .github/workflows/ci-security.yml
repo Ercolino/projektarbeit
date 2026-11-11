@@ -24,7 +24,7 @@ jobs:
       run:
         working-directory: services/${{ matrix.service }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -35,7 +35,7 @@ jobs:
     name: SAST (Bandit + Semgrep)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -47,7 +47,7 @@ jobs:
     name: SCA (pip-audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -59,7 +59,7 @@ jobs:
     name: Secret-Scan (gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: gitleaks/gitleaks-action@v2
         env:
@@ -69,7 +69,7 @@ jobs:
     name: IaC-/Config-Scan (Trivy + Hadolint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: hadolint/hadolint-action@v3.1.0
         with: { dockerfile: services/shop-api/Dockerfile }
@@ -89,7 +89,7 @@ jobs:
       run:
         working-directory: infra/terraform/azure
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: hashicorp/setup-terraform@v3
       - run: terraform fmt -check -recursive
@@ -104,7 +104,7 @@ jobs:
       matrix:
         service: [shop-api, sentiment-service]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - run: docker build -t ${{ matrix.service }}:${{ github.sha }} services/${{ matrix.service }}
       - uses: aquasecurity/trivy-action@0.33.1
