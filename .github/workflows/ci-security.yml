@@ -75,7 +75,7 @@ jobs:
         with: { dockerfile: services/shop-api/Dockerfile }
       - uses: hadolint/hadolint-action@v3.1.0
         with: { dockerfile: services/sentiment-service/Dockerfile }
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
@@ -107,13 +107,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: docker build -t ${{ matrix.service }}:${{ github.sha }} services/${{ matrix.service }}
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ matrix.service }}:${{ github.sha }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ matrix.service }}:${{ github.sha }}
           format: cyclonedx
