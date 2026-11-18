@@ -2,7 +2,7 @@ fastapi==0.162.4
 starlette==1.10.0
 uvicorn[standard]==0.54.0
 sqlalchemy==2.1.8
-psycopg[binary]==3.3.8
+psycopg[binary]==3.3.9
 pydantic==2.14.3
 httpx==0.28.1
 nh3==0.3.7
