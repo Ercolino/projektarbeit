@@ -37,6 +37,9 @@ cd services\sentiment-service; ..\..\.venv\Scripts\python -m pytest -q
 
 # Stack starten (Docker erforderlich)
 docker compose up -d --build
+
+# Lösch-Job (Löschkonzept), z. B. täglich per Taskplaner/Cron
+docker compose --profile jobs run --rm retention
 ```
 
 Linux/macOS: `.venv/bin/python` statt `.\.venv\Scripts\python`.

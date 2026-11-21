@@ -26,6 +26,12 @@ Zeitsynchronisation über Plattform-NTP.
 | UC6 Sentiment-Ausfall | Anteil `sentiment_unavailable` | > 10 % in 15 min | Dienst prüfen |
 | UC7 Label-Drift | Verteilung positiv/negativ weicht > 20 % vom 30-Tage-Mittel ab | täglich | Poisoning/Modellfehler prüfen |
 | UC8 Fehlerrate | HTTP 5xx | > 2 % in 5 min | Bereitschaft |
+| UC9 Lösch-Job fehlgeschlagen | Ausführung `job-retention` mit Exit-Code ≠ 0 (Log `shop-api.retention`, Level `ERROR`) | 1 | Bei „Hash-Kette gebrochen“: Sicherheitsvorfall (6.6), sonst Job prüfen und neu starten |
+
+**Lösch-Job:** `python -m app.retention` läuft täglich (Cloud: `azurerm_container_app_job.retention`,
+Cron `retention_cron`; lokal: `docker compose --profile jobs run --rm retention`). `--dry-run` zählt nur.
+Der Job prüft zuerst die Audit-Kette und löscht bei einem Bruch nichts (Beweissicherung).
+Exit-Codes: `0` OK, `1` Kette gebrochen, `2` Konfigurationsfehler.
 
 ## 6.2 Datensicherung und Wiederherstellung
 

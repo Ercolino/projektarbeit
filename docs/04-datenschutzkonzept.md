@@ -76,11 +76,11 @@
 | Datenart | Speicherort | Frist | Auslöser | Umsetzung |
 |---|---|---|---|---|
 | Bewertungen | Shop-DB | bis Löschwunsch / Kontolöschung | `DELETE /me/data` | implementiert |
-| Bestellungen | Shop-DB | 6 Jahre (Handelsbriefe, § 257 HGB) bzw. 8 Jahre (Buchungsbelege, § 147 AO i. d. F. ab 2025) | Fristablauf | Lösch-Job **offen** (s. 07) |
+| Bestellungen | Shop-DB | 6 Jahre (Handelsbriefe, § 257 HGB) bzw. 8 Jahre (Buchungsbelege, § 147 AO i. d. F. ab 2025) | Fristablauf | Lösch-Job `app/retention.py` (täglich), Standard 2922 Tage, Untergrenze 2190 Tage im Code und in Terraform erzwungen |
 | Kontodaten | Keycloak | bis Kontolöschung | Nutzer / Support | Keycloak-Funktion |
 | Login-Events | Keycloak | 30 Tage | automatisch | `eventsExpiration` |
 | Zugriffslogs | Gateway/Log Analytics | 90 Tage | automatisch | `log_retention_days`, Log-Rotation |
-| Audit-Log | Shop-DB | 1 Jahr, danach Archiv/Löschung | Fristablauf | Lösch-Job **offen**; Hash-Kette wird mit Prüfsumme des gelöschten Segments fortgeführt |
+| Audit-Log | Shop-DB | 1 Jahr, danach Löschung | Fristablauf | Lösch-Job `app/retention.py`; gelöschtes Segment wird als `AuditAnchor` (letzter Hash + SHA-256-Prüfsumme) festgehalten, die Kette bleibt prüfbar. Bei gebrochener Kette wird nicht gelöscht |
 | Backups | Azure | 14 Tage | automatisch | Terraform |
 
 Begründung Audit-Log nach Löschung: Pseudonym und Aktion bleiben bis Fristablauf zur Nachweisführung

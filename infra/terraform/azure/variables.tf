@@ -52,6 +52,32 @@ variable "log_retention_days" {
   default     = 90
 }
 
+variable "retention_cron" {
+  description = "Zeitplan des Lösch-Jobs (UTC)"
+  type        = string
+  default     = "30 2 * * *"
+}
+
+variable "order_retention_days" {
+  description = "Aufbewahrung von Bestellungen (§ 257 HGB / § 147 AO)"
+  type        = number
+  default     = 2922
+  validation {
+    condition     = var.order_retention_days >= 2190
+    error_message = "Bestellungen müssen mindestens 6 Jahre (2190 Tage) aufbewahrt werden."
+  }
+}
+
+variable "audit_retention_days" {
+  description = "Aufbewahrung des Audit-Logs (Löschkonzept)"
+  type        = number
+  default     = 365
+  validation {
+    condition     = var.audit_retention_days >= 180
+    error_message = "Audit-Log muss mindestens 180 Tage aufbewahrt werden."
+  }
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

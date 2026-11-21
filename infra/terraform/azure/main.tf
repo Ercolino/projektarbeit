@@ -587,6 +587,67 @@ resource "azurerm_container_app" "shop_api" {
   depends_on = [azurerm_role_assignment.apps_kv, azurerm_role_assignment.apps_acr]
 }
 
+# Lösch-Job nach Löschkonzept (docs/04, 4.6): täglich, nur DATABASE_URL (Least Privilege).
+# Exit-Code != 0 (z. B. gebrochene Audit-Kette) erscheint als fehlgeschlagene Ausführung
+# in Log Analytics und löst den Alarm aus.
+resource "azurerm_container_app_job" "retention" {
+  name                         = "job-retention"
+  location                     = azurerm_resource_group.rg.location
+  resource_group_name          = azurerm_resource_group.rg.name
+  container_app_environment_id = azurerm_container_app_environment.env.id
+  workload_profile_name        = "Consumption"
+  replica_timeout_in_seconds   = 1800
+  replica_retry_limit          = 0 # bei Fehler nicht blind wiederholen, sondern untersuchen
+  tags                         = local.tags
+
+  schedule_trigger_config {
+    cron_expression          = var.retention_cron
+    parallelism              = 1
+    replica_completion_count = 1
+  }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.apps.id]
+  }
+
+  registry {
+    server   = azurerm_container_registry.acr.login_server
+    identity = azurerm_user_assigned_identity.apps.id
+  }
+
+  secret {
+    name                = "shop-database-url"
+    key_vault_secret_id = azurerm_key_vault_secret.s["shop-database-url"].versionless_id
+    identity            = azurerm_user_assigned_identity.apps.id
+  }
+
+  template {
+    container {
+      name    = "retention"
+      image   = "${azurerm_container_registry.acr.login_server}/shop-api:${var.image_tag}"
+      command = ["python", "-m", "app.retention"]
+      cpu     = 0.25
+      memory  = "0.5Gi"
+
+      env {
+        name        = "DATABASE_URL"
+        secret_name = "shop-database-url"
+      }
+      env {
+        name  = "ORDER_RETENTION_DAYS"
+        value = tostring(var.order_retention_days)
+      }
+      env {
+        name  = "AUDIT_RETENTION_DAYS"
+        value = tostring(var.audit_retention_days)
+      }
+    }
+  }
+
+  depends_on = [azurerm_role_assignment.apps_kv, azurerm_role_assignment.apps_acr]
+}
+
 # ======================================================= Diagnose / Audit-Logs
 resource "azurerm_monitor_diagnostic_setting" "kv" {
   name                       = "diag-kv"

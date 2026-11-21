@@ -59,6 +59,10 @@ class AuditLog(Base):
     """Manipulationserkennbares Audit-Log (Hash-Kette)."""
 
     __tablename__ = "audit_log"
+    # IDs dürfen nach dem Löschen (Lösch-Job) nie wiederverwendet werden, sonst
+    # kollidieren sie mit dem Anker. PostgreSQL-Sequenzen garantieren das ohnehin.
+    __table_args__ = {"sqlite_autoincrement": True}
+
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -68,4 +72,23 @@ class AuditLog(Base):
     details: Mapped[str] = mapped_column(Text, default="{}")
     prev_hash: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64), unique=True)
+
+
+class AuditAnchor(Base):
+    """Prüfsumme eines per Löschfrist entfernten Audit-Segments.
+
+    Nach dem Löschen alter Einträge beginnt die Hash-Kette nicht mehr bei GENESIS,
+    sondern beim ``last_hash`` des jüngsten Ankers. ``segment_digest`` (SHA-256 über
+    alle gelöschten Hashes) erlaubt den Abgleich mit einem externen WORM-Export.
+    """
+
+    __tablename__ = "audit_anchor"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    first_id: Mapped[int] = mapped_column(Integer)
+    last_id: Mapped[int] = mapped_column(Integer)
+    entry_count: Mapped[int] = mapped_column(Integer)
+    last_hash: Mapped[str] = mapped_column(String(64))
+    segment_digest: Mapped[str] = mapped_column(String(64))
 

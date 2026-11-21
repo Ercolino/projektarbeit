@@ -50,6 +50,9 @@ docker compose up -d --build
 # API:       https://localhost/api/v1/products
 # Login:     https://localhost/auth/realms/shop/account
 # IdP-Admin: http://127.0.0.1:8081/auth/admin  (Benutzer kc-admin, Passwort in secrets/)
+
+# Lösch-Job nach Löschkonzept (täglich einplanen; --dry-run zählt nur)
+docker compose --profile jobs run --rm retention
 ----
 
 *MFA-Nachweis im Token:* Im Keycloak-Admin unter _Authentication → browser →

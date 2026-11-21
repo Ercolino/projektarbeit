@@ -16,7 +16,7 @@
 | RR10 | Audit-Log liegt in derselben DB wie Fachdaten | T5 | gering | reduzieren | Täglicher Export des letzten Hashes in WORM-Speicher (Immutable Blob) |
 | RR11 | Service-Token statt mTLS zwischen Diensten | S4 | gering | akzeptieren (Prototyp) | Netzsegmentierung kompensiert; Ausbau mit Service Mesh |
 | RR12 | MFA-Nachweis im Token erfordert manuelle Keycloak-Konfiguration | S3 | gering | reduzieren | Authentication-Flow in Realm-Export aufnehmen |
-| RR13 | Lösch-Jobs (Bestellungen, Audit-Log) nicht implementiert | DSGVO | mittel | reduzieren | Geplanter Job (Container Apps Job / Cron) |
+| RR13 | ~~Lösch-Jobs (Bestellungen, Audit-Log) nicht implementiert~~ **umgesetzt** – Rest: Fristbeginn ab Bestelldatum statt Ende des Kalenderjahres (§ 257 Abs. 5 HGB) | DSGVO | gering | reduzieren | `app/retention.py`, Compose-Profil `jobs`, `azurerm_container_app_job.retention`; Fristen mit Puffer gewählt, Feinabstimmung mit Steuerberatung |
 | RR14 | Demo-Benutzer im Realm-Export | S2 | gering (lokal) | vermeiden | Vor Cloud-Betrieb entfernen (Checkliste) |
 
 **Restrisiko-Akzeptanz:** Für den Prototyp werden RR9, RR11 sowie die Rest-Anteile von RR3
@@ -28,8 +28,8 @@ akzeptiert. Alle als „reduzieren“ markierten Risiken sind **vor** einem Echt
 - [ ] OTP-Authentication-Reference (`otp`) im Browser-Flow konfiguriert, MFA für Master-Realm-Admins
 - [ ] WAF vor Shop-API und Keycloak, `/auth/admin` gesperrt
 - [ ] Eigene DB-Rollen, `pgadmin` nur für Notfälle
-- [ ] Lösch-Jobs aktiv, Datenschutzerklärung veröffentlicht (inkl. § 5b UWG-Hinweis)
-- [ ] SIEM-Use-Cases UC1–UC8 aktiv, Alarmierung getestet
+- [ ] Lösch-Job geplant (Cron bzw. `job-retention`) und Fehlschlag-Alarm aktiv, Datenschutzerklärung veröffentlicht (inkl. § 5b UWG-Hinweis)
+- [ ] SIEM-Use-Cases UC1–UC9 aktiv, Alarmierung getestet
 - [ ] Restore-Test erfolgreich, Incident-Response-Kontakte gepflegt
 - [ ] Penetrationstest (extern) ohne offene kritische/hohe Befunde
 - [ ] Image-Signaturen und Hash-Pinning aktiv

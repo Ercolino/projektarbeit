@@ -3,7 +3,7 @@
 Zuordnung von Sicherheitsanforderungen zu automatisierten Tests. Ausführung:
 
 ```powershell
-cd services\shop-api;     ..\..\.venv\Scripts\python -m pytest -q   # 29 Tests
+cd services\shop-api;     ..\..\.venv\Scripts\python -m pytest -q   # 36 Tests
 cd ..\sentiment-service;  ..\..\.venv\Scripts\python -m pytest -q   # 5 Tests
 ```
 
@@ -33,6 +33,12 @@ cd ..\sentiment-service;  ..\..\.venv\Scripts\python -m pytest -q   # 5 Tests
 | HTML/Script-Entfernung | I8 | `test_sanitize_removes_html_and_scripts` | `test_units.py` |
 | PII-Schwärzung (E-Mail, Telefon, IBAN) | I2 | `test_redact_pii` | `test_units.py` |
 | Fraud-Heuristik erkennt Muster / keine Fehlalarme bei normalem Review | T1 | `test_assess_flags_suspicious_patterns`, `test_assess_normal_review_is_clean`, `test_jaccard_detects_copy_paste` | `test_units.py` |
+| Lösch-Job: nur abgelaufene Bestellungen gelöscht | Art. 5 (1) e, 17 | `test_purges_only_expired_orders` | `test_retention.py` |
+| Lösch-Job: Hash-Kette nach Audit-Löschung prüfbar (Anker) | T5, R1 | `test_audit_purge_keeps_chain_verifiable`, `test_full_audit_purge_continues_from_anchor` | `test_retention.py` |
+| Lösch-Job: gebrochene Kette → keine Löschung (fail secure) | T5 | `test_tampered_chain_blocks_purge` | `test_retention.py` |
+| Wiedereingefügter Alt-Eintrag erkannt | T5 | `test_reinserted_old_entry_is_detected` | `test_retention.py` |
+| Probelauf löscht nichts | – | `test_dry_run_deletes_nothing` | `test_retention.py` |
+| Frist unter gesetzlicher Untergrenze abgewiesen | § 257 HGB | `test_retention_below_legal_minimum_is_rejected` | `test_retention.py` |
 | Service-Token erforderlich | S4 | `test_requires_token` | `sentiment-service/tests/test_sentiment.py` |
 | Eingabegrenzen Sentiment | D2 | `test_input_limits` | `test_sentiment.py` |
 | Prompt-Injection-Ausgabe verworfen | LLM01/05 | `test_llm_prompt_injection_output_is_rejected` | `test_sentiment.py` |

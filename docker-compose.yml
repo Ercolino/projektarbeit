@@ -58,6 +58,28 @@ services:
     deploy:
       resources: { limits: { cpus: "1.0", memory: 512M } }
 
+  # Lösch-Job (Löschkonzept). Start z. B. per Cron/Taskplaner:
+  #   docker compose --profile jobs run --rm retention
+  # Least Privilege: nur DB-Netz, nur DB-Secret, kein Pseudonym-Schlüssel.
+  retention:
+    <<: *hardening
+    build: ./services/shop-api
+    profiles: [jobs]
+    restart: "no"
+    command: ["python", "-m", "app.retention"]
+    healthcheck: { disable: true }
+    environment:
+      DATABASE_URL_FILE: /run/secrets/shop_database_url
+      ORDER_RETENTION_DAYS: "2922"
+      AUDIT_RETENTION_DAYS: "365"
+    secrets: [shop_database_url]
+    tmpfs: ["/tmp:size=16m"]
+    networks: [data]
+    depends_on:
+      shop-db: { condition: service_healthy }
+    deploy:
+      resources: { limits: { cpus: "0.5", memory: 256M } }
+
   sentiment:
     <<: *hardening
     build:
