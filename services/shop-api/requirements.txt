@@ -5,7 +5,7 @@ sqlalchemy==2.1.8
 psycopg[binary]==3.3.8
 pydantic==2.14.3
 httpx==0.28.1
-nh3==0.3.7
+nh3==0.3.8
 pyjwt[crypto]==2.15.1
 cryptography==50.0.2
 
